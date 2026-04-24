@@ -1,0 +1,44 @@
+version: ...
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: western_chess
+    ports:
+      - "5432:5432"
+    volumes:
+      # - ./postgres/init:/docker-entrypoint-initdb.d
+      - ./postgres/data:/var/lib/postgresql/data
+    networks:
+      - western_chess_net
+
+  pgadmin:
+    image: dpage/pgadmin4:9.14.0
+    container_name: pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "9999:80"
+    networks:
+      - western_chess_net
+
+  redis:
+    image: redis:8.2.5
+    container_name: redis
+    command: >
+      redis-server  --requirepass westernchess  --appendonly yes --maxmemory 256mb  --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis/data:/data
+    networks:
+      - western_chess_net
+
+networks:
+  western_chess_net:
+    driver: bridge
